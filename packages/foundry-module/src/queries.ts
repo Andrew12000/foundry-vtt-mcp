@@ -19,7 +19,7 @@ enum AccessTier {
   PUBLIC,
   PLAYER_READ,
   PLAYER_OWNED,
-  GM_ONLY,
+  GM_ONLY
 }
 
 interface AccessCheck {
@@ -99,7 +99,7 @@ export class QueryHandlers {
       if (!actor.testUserPermission(currentUser, required)) {
         return {
           allowed: false,
-          error: `Access denied: you do not ${write ? 'own' : 'observe'} this actor`,
+          error: `Access denied: you do not ${write ? 'own' : 'observe'} this actor`
         };
       }
     } catch {
@@ -115,7 +115,7 @@ export class QueryHandlers {
    */
   private findActorLocal(identifier: string): Actor | null {
     if (!identifier) return null;
-    
+
     const actors = game.actors as Collection<Actor> | undefined;
     if (!actors) return null;
 
@@ -124,7 +124,7 @@ export class QueryHandlers {
 
     return (
       Array.from(actors).find((a: Actor) =>
-        a.name?.toLowerCase().includes(identifier.toLowerCase()),
+        a.name?.toLowerCase().includes(identifier.toLowerCase())
       ) || null
     );
   }
@@ -159,15 +159,14 @@ export class QueryHandlers {
     const assigned = currentUser.character;
     if (assigned?.id) return assigned.id;
 
-    const owned = Array.from(game.actors || [])
-      .find((actor: Actor) => {
-        if (actor.type !== 'character') return false;
-        try {
-          return actor.testUserPermission(currentUser, 'OWNER');
-        } catch {
-          return false;
-        }
-      });
+    const owned = Array.from(game.actors || []).find((actor: Actor) => {
+      if (actor.type !== 'character') return false;
+      try {
+        return actor.testUserPermission(currentUser, 'OWNER');
+      } catch {
+        return false;
+      }
+    });
     if (owned?.id) return owned.id;
 
     throw new Error('@self/@me requires an assigned player character');
@@ -185,7 +184,8 @@ export class QueryHandlers {
 
     // Compendium queries
     CONFIG.queries[`${modulePrefix}.searchCompendium`] = this.handleSearchCompendium.bind(this);
-    CONFIG.queries[`${modulePrefix}.listCreaturesByCriteria`] = this.handleListCreaturesByCriteria.bind(this);
+    CONFIG.queries[`${modulePrefix}.listCreaturesByCriteria`] =
+      this.handleListCreaturesByCriteria.bind(this);
     CONFIG.queries[`${modulePrefix}.getAvailablePacks`] = this.handleGetAvailablePacks.bind(this);
 
     // Scene queries
@@ -201,32 +201,40 @@ export class QueryHandlers {
     CONFIG.queries[`${modulePrefix}.getCurrentUser`] = this.handleGetCurrentUser.bind(this);
 
     // Phase 2 & 3: Write operation queries
-    CONFIG.queries[`${modulePrefix}.createActorFromCompendium`] = this.handleCreateActorFromCompendium.bind(this);
-    CONFIG.queries[`${modulePrefix}.getCompendiumDocumentFull`] = this.handleGetCompendiumDocumentFull.bind(this);
+    CONFIG.queries[`${modulePrefix}.createActorFromCompendium`] =
+      this.handleCreateActorFromCompendium.bind(this);
+    CONFIG.queries[`${modulePrefix}.getCompendiumDocumentFull`] =
+      this.handleGetCompendiumDocumentFull.bind(this);
     CONFIG.queries[`${modulePrefix}.addActorsToScene`] = this.handleAddActorsToScene.bind(this);
-    CONFIG.queries[`${modulePrefix}.validateWritePermissions`] = this.handleValidateWritePermissions.bind(this);
+    CONFIG.queries[`${modulePrefix}.validateWritePermissions`] =
+      this.handleValidateWritePermissions.bind(this);
     CONFIG.queries[`${modulePrefix}.createJournalEntry`] = this.handleCreateJournalEntry.bind(this);
     CONFIG.queries[`${modulePrefix}.listJournals`] = this.handleListJournals.bind(this);
     CONFIG.queries[`${modulePrefix}.getJournalContent`] = this.handleGetJournalContent.bind(this);
-    CONFIG.queries[`${modulePrefix}.getJournalPageContent`] = this.handleGetJournalPageContent.bind(this);
-    CONFIG.queries[`${modulePrefix}.updateJournalContent`] = this.handleUpdateJournalContent.bind(this);
+    CONFIG.queries[`${modulePrefix}.getJournalPageContent`] =
+      this.handleGetJournalPageContent.bind(this);
+    CONFIG.queries[`${modulePrefix}.updateJournalContent`] =
+      this.handleUpdateJournalContent.bind(this);
 
     // Phase 4: Dice roll queries
-    CONFIG.queries[`${modulePrefix}.request-player-rolls`] = this.handleRequestPlayerRolls.bind(this);
+    CONFIG.queries[`${modulePrefix}.request-player-rolls`] =
+      this.handleRequestPlayerRolls.bind(this);
 
     // Enhanced creature index for campaign analysis
-    CONFIG.queries[`${modulePrefix}.getEnhancedCreatureIndex`] = this.handleGetEnhancedCreatureIndex.bind(this);
-    
-    // Campaign management queries
-    CONFIG.queries[`${modulePrefix}.updateCampaignProgress`] = this.handleUpdateCampaignProgress.bind(this);
+    CONFIG.queries[`${modulePrefix}.getEnhancedCreatureIndex`] =
+      this.handleGetEnhancedCreatureIndex.bind(this);
 
+    // Campaign management queries
+    CONFIG.queries[`${modulePrefix}.updateCampaignProgress`] =
+      this.handleUpdateCampaignProgress.bind(this);
 
     // Phase 6: Actor ownership management
     CONFIG.queries[`${modulePrefix}.setActorOwnership`] = this.handleSetActorOwnership.bind(this);
     CONFIG.queries[`${modulePrefix}.getActorOwnership`] = this.handleGetActorOwnership.bind(this);
     CONFIG.queries[`${modulePrefix}.getFriendlyNPCs`] = this.handleGetFriendlyNPCs.bind(this);
     CONFIG.queries[`${modulePrefix}.getPartyCharacters`] = this.handleGetPartyCharacters.bind(this);
-    CONFIG.queries[`${modulePrefix}.getConnectedPlayers`] = this.handleGetConnectedPlayers.bind(this);
+    CONFIG.queries[`${modulePrefix}.getConnectedPlayers`] =
+      this.handleGetConnectedPlayers.bind(this);
     CONFIG.queries[`${modulePrefix}.findPlayers`] = this.handleFindPlayers.bind(this);
     CONFIG.queries[`${modulePrefix}.findActor`] = this.handleFindActor.bind(this);
 
@@ -235,29 +243,34 @@ export class QueryHandlers {
     CONFIG.queries[`${modulePrefix}.updateToken`] = this.handleUpdateToken.bind(this);
     CONFIG.queries[`${modulePrefix}.deleteTokens`] = this.handleDeleteTokens.bind(this);
     CONFIG.queries[`${modulePrefix}.getTokenDetails`] = this.handleGetTokenDetails.bind(this);
-    CONFIG.queries[`${modulePrefix}.toggleTokenCondition`] = this.handleToggleTokenCondition.bind(this);
-    CONFIG.queries[`${modulePrefix}.getAvailableConditions`] = this.handleGetAvailableConditions.bind(this);
+    CONFIG.queries[`${modulePrefix}.toggleTokenCondition`] =
+      this.handleToggleTokenCondition.bind(this);
+    CONFIG.queries[`${modulePrefix}.getAvailableConditions`] =
+      this.handleGetAvailableConditions.bind(this);
 
     // Map generation queries (hybrid architecture)
     CONFIG.queries[`${modulePrefix}.generate-map`] = this.handleGenerateMap.bind(this);
     CONFIG.queries[`${modulePrefix}.check-map-status`] = this.handleCheckMapStatus.bind(this);
     CONFIG.queries[`${modulePrefix}.cancel-map-job`] = this.handleCancelMapJob.bind(this);
-    CONFIG.queries[`${modulePrefix}.upload-generated-map`] = this.handleUploadGeneratedMap.bind(this);
+    CONFIG.queries[`${modulePrefix}.upload-generated-map`] =
+      this.handleUploadGeneratedMap.bind(this);
 
     // Item usage queries
     CONFIG.queries[`${modulePrefix}.useItem`] = this.handleUseItem.bind(this);
 
     // Character search queries
-    CONFIG.queries[`${modulePrefix}.searchCharacterItems`] = this.handleSearchCharacterItems.bind(this);
+    CONFIG.queries[`${modulePrefix}.searchCharacterItems`] =
+      this.handleSearchCharacterItems.bind(this);
 
     // Phase 7: Token manipulation queries
     CONFIG.queries[`${modulePrefix}.move-token`] = this.handleMoveToken.bind(this);
     CONFIG.queries[`${modulePrefix}.update-token`] = this.handleUpdateToken.bind(this);
     CONFIG.queries[`${modulePrefix}.delete-tokens`] = this.handleDeleteTokens.bind(this);
     CONFIG.queries[`${modulePrefix}.get-token-details`] = this.handleGetTokenDetails.bind(this);
-    CONFIG.queries[`${modulePrefix}.toggle-token-condition`] = this.handleToggleTokenCondition.bind(this);
-    CONFIG.queries[`${modulePrefix}.get-available-conditions`] = this.handleGetAvailableConditions.bind(this);
-
+    CONFIG.queries[`${modulePrefix}.toggle-token-condition`] =
+      this.handleToggleTokenCondition.bind(this);
+    CONFIG.queries[`${modulePrefix}.get-available-conditions`] =
+      this.handleGetAvailableConditions.bind(this);
   }
 
   /**
@@ -266,11 +279,10 @@ export class QueryHandlers {
   unregisterHandlers(): void {
     const modulePrefix = MODULE_ID;
     const keysToRemove = Object.keys(CONFIG.queries).filter(key => key.startsWith(modulePrefix));
-    
+
     for (const key of keysToRemove) {
       delete CONFIG.queries[key];
     }
-
   }
 
   /**
@@ -286,9 +298,9 @@ export class QueryHandlers {
       return await handler(data);
     } catch (error) {
       console.error(`[${MODULE_ID}] Query failed: ${queryName}`, error);
-      return { 
+      return {
         error: error instanceof Error ? error.message : 'Unknown error',
-        success: false 
+        success: false
       };
     }
   }
@@ -296,7 +308,10 @@ export class QueryHandlers {
   /**
    * Handle character information request
    */
-  private async handleGetCharacterInfo(data: { characterName?: string; characterId?: string }): Promise<any> {
+  private async handleGetCharacterInfo(data: {
+    characterName?: string;
+    characterId?: string;
+  }): Promise<any> {
     try {
       this.dataAccess.validateFoundryState();
 
@@ -320,7 +335,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.getCharacterInfo(identifier);
     } catch (error) {
-      throw new Error(`Failed to get character info: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get character info: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -365,15 +382,17 @@ export class QueryHandlers {
 
       return actors;
     } catch (error) {
-      throw new Error(`Failed to list actors: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to list actors: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
   /**
    * Handle compendium search request
    */
-  private async handleSearchCompendium(data: { 
-    query: string; 
+  private async handleSearchCompendium(data: {
+    query: string;
     packType?: string;
     filters?: {
       challengeRating?: number | { min?: number; max?: number };
@@ -382,7 +401,7 @@ export class QueryHandlers {
       alignment?: string;
       hasLegendaryActions?: boolean;
       spellcaster?: boolean;
-    }
+    };
   }): Promise<any> {
     try {
       const check = this.validateAccess(AccessTier.PUBLIC);
@@ -401,11 +420,17 @@ export class QueryHandlers {
         throw new Error('query parameter is required and must be a string');
       }
 
-      const results = await this.dataAccess.searchCompendium(data.query, data.packType, data.filters);
+      const results = await this.dataAccess.searchCompendium(
+        data.query,
+        data.packType,
+        data.filters
+      );
       const visible = this.getVisiblePackIds();
       return Array.isArray(results) ? results.filter((r: any) => visible.has(r.pack)) : results;
     } catch (error) {
-      throw new Error(`Failed to search compendium: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to search compendium: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -439,7 +464,9 @@ export class QueryHandlers {
         response: result
       };
     } catch (error) {
-      throw new Error(`Failed to list creatures by criteria: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to list creatures by criteria: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -458,7 +485,9 @@ export class QueryHandlers {
       const visible = this.getVisiblePackIds();
       return packs.filter((p: any) => visible.has(p.id));
     } catch (error) {
-      throw new Error(`Failed to get available packs: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get available packs: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -475,7 +504,9 @@ export class QueryHandlers {
       this.dataAccess.validateFoundryState();
       return await this.dataAccess.getActiveScene();
     } catch (error) {
-      throw new Error(`Failed to get active scene: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get active scene: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -492,7 +523,9 @@ export class QueryHandlers {
       this.dataAccess.validateFoundryState();
       return await this.dataAccess.getWorldInfo();
     } catch (error) {
-      throw new Error(`Failed to get world info: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get world info: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -506,7 +539,7 @@ export class QueryHandlers {
       module: MODULE_ID,
       foundryVersion: game.version,
       worldId: game.world?.id,
-      userId: game.user?.id,
+      userId: game.user?.id
     };
   }
 
@@ -526,7 +559,7 @@ export class QueryHandlers {
       isGM: currentUser.isGM,
       hasCharacter: Boolean(character),
       characterId: character?.id || null,
-      characterName: character?.name || null,
+      characterName: character?.name || null
     };
 
     return currentUserInfo;
@@ -561,10 +594,12 @@ export class QueryHandlers {
     customNames?: string[] | undefined;
     quantity?: number | undefined;
     addToScene?: boolean | undefined;
-    placement?: {
-      type: 'random' | 'grid' | 'center' | 'coordinates';
-      coordinates?: { x: number; y: number }[];
-    } | undefined;
+    placement?:
+      | {
+          type: 'random' | 'grid' | 'center' | 'coordinates';
+          coordinates?: { x: number; y: number }[];
+        }
+      | undefined;
   }): Promise<any> {
     try {
       const check = this.validateAccess(AccessTier.GM_ONLY);
@@ -580,16 +615,18 @@ export class QueryHandlers {
         itemId: data.itemId,
         customNames: data.customNames || [],
         quantity: data.quantity || 1,
-        addToScene: data.addToScene || false,
+        addToScene: data.addToScene || false
       };
-      
+
       if (data.placement) {
         requestData.placement = data.placement;
       }
-      
+
       return await this.dataAccess.createActorFromCompendiumEntry(requestData);
     } catch (error) {
-      throw new Error(`Failed to create actor from compendium: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to create actor from compendium: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -623,7 +660,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.getCompendiumDocumentFull(data.packId, data.documentId);
     } catch (error) {
-      throw new Error(`Failed to get compendium document: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get compendium document: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -650,10 +689,12 @@ export class QueryHandlers {
       return await this.dataAccess.addActorsToScene({
         actorIds: data.actorIds,
         placement: data.placement || 'random',
-        hidden: data.hidden || false,
+        hidden: data.hidden || false
       });
     } catch (error) {
-      throw new Error(`Failed to add actors to scene: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to add actors to scene: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -677,7 +718,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.validateWritePermissions(data.operation);
     } catch (error) {
-      throw new Error(`Failed to validate write permissions: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to validate write permissions: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -701,10 +744,12 @@ export class QueryHandlers {
       return await this.dataAccess.createJournalEntry({
         name: data.name,
         content: data.content,
-        additionalPages: data.additionalPages,
+        additionalPages: data.additionalPages
       });
     } catch (error) {
-      throw new Error(`Failed to create journal entry: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to create journal entry: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -741,7 +786,9 @@ export class QueryHandlers {
 
       return journals;
     } catch (error) {
-      throw new Error(`Failed to list journals: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to list journals: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -782,7 +829,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.getJournalContent(data.journalId);
     } catch (error) {
-      throw new Error(`Failed to get journal content: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get journal content: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -826,14 +875,21 @@ export class QueryHandlers {
 
       return await this.dataAccess.getJournalPageContent(data.journalId, data.pageId);
     } catch (error) {
-      throw new Error(`Failed to get journal page content: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get journal page content: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
   /**
    * Handle update journal content request
    */
-  async handleUpdateJournalContent(data: { journalId: string; content: string; pageId?: string; newPageName?: string }): Promise<any> {
+  async handleUpdateJournalContent(data: {
+    journalId: string;
+    content: string;
+    pageId?: string;
+    newPageName?: string;
+  }): Promise<any> {
     try {
       const check = this.validateAccess(AccessTier.GM_ONLY);
       if (!check.allowed) {
@@ -849,16 +905,23 @@ export class QueryHandlers {
         throw new Error('content is required');
       }
 
-      const updateRequest: { journalId: string; content: string; pageId?: string | undefined; newPageName?: string | undefined } = {
+      const updateRequest: {
+        journalId: string;
+        content: string;
+        pageId?: string | undefined;
+        newPageName?: string | undefined;
+      } = {
         journalId: data.journalId,
-        content: data.content,
+        content: data.content
       };
       if (data.pageId) updateRequest.pageId = data.pageId;
       if (data.newPageName) updateRequest.newPageName = data.newPageName;
 
       return await this.dataAccess.updateJournalContent(updateRequest);
     } catch (error) {
-      throw new Error(`Failed to update journal content: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to update journal content: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -888,7 +951,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.requestPlayerRolls(data);
     } catch (error) {
-      throw new Error(`Failed to request player rolls: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to request player rolls: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -906,14 +971,20 @@ export class QueryHandlers {
 
       return await this.dataAccess.getEnhancedCreatureIndex();
     } catch (error) {
-      throw new Error(`Failed to get enhanced creature index: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get enhanced creature index: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
   /**
    * Handle campaign progress update request
    */
-  async handleUpdateCampaignProgress(data: { campaignId: string; partId: string; newStatus: string }): Promise<any> {
+  async handleUpdateCampaignProgress(data: {
+    campaignId: string;
+    partId: string;
+    newStatus: string;
+  }): Promise<any> {
     try {
       const check = this.validateAccess(AccessTier.GM_ONLY);
       if (!check.allowed) {
@@ -925,7 +996,6 @@ export class QueryHandlers {
       // For now, this is a pass-through to the MCP server
       // In the future, campaign data might be stored in Foundry world flags
       // Currently, the campaign dashboard regeneration happens server-side
-      
 
       return {
         success: true,
@@ -934,9 +1004,10 @@ export class QueryHandlers {
         partId: data.partId,
         newStatus: data.newStatus
       };
-
     } catch (error) {
-      throw new Error(`Failed to update campaign progress: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to update campaign progress: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -958,7 +1029,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.setActorOwnership(data);
     } catch (error) {
-      throw new Error(`Failed to set actor ownership: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to set actor ownership: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -976,7 +1049,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.getActorOwnership(data);
     } catch (error) {
-      throw new Error(`Failed to get actor ownership: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get actor ownership: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -994,7 +1069,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.getFriendlyNPCs();
     } catch (error) {
-      throw new Error(`Failed to get friendly NPCs: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get friendly NPCs: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1012,7 +1089,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.getPartyCharacters();
     } catch (error) {
-      throw new Error(`Failed to get party characters: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get party characters: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1030,7 +1109,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.getConnectedPlayers();
     } catch (error) {
-      throw new Error(`Failed to get connected players: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get connected players: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1052,7 +1133,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.findPlayers(data);
     } catch (error) {
-      throw new Error(`Failed to find players: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to find players: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1083,7 +1166,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.findActor({ ...data, identifier: resolved });
     } catch (error) {
-      throw new Error(`Failed to find actor: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to find actor: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1100,7 +1185,9 @@ export class QueryHandlers {
       this.dataAccess.validateFoundryState();
       return await this.dataAccess.listScenes(data);
     } catch (error) {
-      throw new Error(`Failed to list scenes: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to list scenes: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1122,7 +1209,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.switchScene(data);
     } catch (error) {
-      throw new Error(`Failed to switch scene: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to switch scene: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1157,7 +1246,8 @@ export class QueryHandlers {
 
       // Use ComfyUIManager to communicate with backend via WebSocket
       const response = await this.comfyuiManager.generateMap(params);
-      const isSuccess = typeof response?.success === 'boolean' ? response.success : response?.status === 'success';
+      const isSuccess =
+        typeof response?.success === 'boolean' ? response.success : response?.status === 'success';
 
       if (!isSuccess) {
         const errorMessage = response?.error || response?.message || 'Map generation failed';
@@ -1175,7 +1265,6 @@ export class QueryHandlers {
         message: response.message || 'Map generation started',
         estimatedTime: response.estimatedTime || '30-90 seconds'
       };
-
     } catch (error: any) {
       return {
         error: error.message,
@@ -1200,7 +1289,8 @@ export class QueryHandlers {
 
       // Use ComfyUIManager to communicate with backend via WebSocket
       const response = await this.comfyuiManager.checkMapStatus(data);
-      const isSuccess = typeof response?.success === 'boolean' ? response.success : response?.status === 'success';
+      const isSuccess =
+        typeof response?.success === 'boolean' ? response.success : response?.status === 'success';
 
       if (!isSuccess) {
         const errorMessage = response?.error || response?.message || 'Status check failed';
@@ -1216,7 +1306,6 @@ export class QueryHandlers {
         status: response?.status ?? 'success',
         job: response.job
       };
-
     } catch (error: any) {
       return {
         error: error.message,
@@ -1241,7 +1330,8 @@ export class QueryHandlers {
 
       // Use ComfyUIManager to communicate with backend via WebSocket
       const response = await this.comfyuiManager.cancelMapJob(data);
-      const isSuccess = typeof response?.success === 'boolean' ? response.success : response?.status === 'success';
+      const isSuccess =
+        typeof response?.success === 'boolean' ? response.success : response?.status === 'success';
 
       if (!isSuccess) {
         const errorMessage = response?.error || response?.message || 'Job cancellation failed';
@@ -1257,7 +1347,6 @@ export class QueryHandlers {
         status: response?.status ?? 'success',
         message: response.message || 'Job cancelled successfully'
       };
-
     } catch (error: any) {
       return {
         error: error.message,
@@ -1297,7 +1386,11 @@ export class QueryHandlers {
       console.log(`[${MODULE_ID}] Validating filename...`);
       // Validate filename for security (prevent path traversal)
       const safeFilename = data.filename.replace(/[^a-zA-Z0-9_\-\.]/g, '_');
-      if (!safeFilename.endsWith('.png') && !safeFilename.endsWith('.jpg') && !safeFilename.endsWith('.jpeg')) {
+      if (
+        !safeFilename.endsWith('.png') &&
+        !safeFilename.endsWith('.jpg') &&
+        !safeFilename.endsWith('.jpeg')
+      ) {
         throw new Error('Only PNG and JPEG images are supported');
       }
 
@@ -1331,27 +1424,28 @@ export class QueryHandlers {
       const uploadPath = `worlds/${worldId}/ai-generated-maps`;
       try {
         // Use the modern Foundry API (v13+) with fallback for older versions
-        const FilePickerAPI = (globalThis as any).foundry?.applications?.apps?.FilePicker?.implementation || (globalThis as any).FilePicker;
+        const FilePickerAPI =
+          (globalThis as any).foundry?.applications?.apps?.FilePicker?.implementation ||
+          (globalThis as any).FilePicker;
 
         await FilePickerAPI.createDirectory('data', uploadPath, { bucket: null });
         console.log(`[${MODULE_ID}] Directory created/verified: ${uploadPath}`);
       } catch (dirError: any) {
         // Directory might already exist, that's okay
-        if (!dirError.message?.includes('EEXIST') && !dirError.message?.includes('already exists')) {
+        if (
+          !dirError.message?.includes('EEXIST') &&
+          !dirError.message?.includes('already exists')
+        ) {
           console.warn(`[${MODULE_ID}] Directory creation warning:`, dirError.message);
         }
       }
 
       console.log(`[${MODULE_ID}] Uploading to FilePicker...`);
       // Upload using Foundry's FilePicker.upload method with modern API
-      const FilePickerAPI = (globalThis as any).foundry?.applications?.apps?.FilePicker?.implementation || (globalThis as any).FilePicker;
-      const response = await FilePickerAPI.upload(
-        'data',
-        uploadPath,
-        file,
-        {},
-        { notify: false }
-      );
+      const FilePickerAPI =
+        (globalThis as any).foundry?.applications?.apps?.FilePicker?.implementation ||
+        (globalThis as any).FilePicker;
+      const response = await FilePickerAPI.upload('data', uploadPath, file, {}, { notify: false });
 
       console.log(`[${MODULE_ID}] FilePicker.upload response:`, JSON.stringify(response, null, 2));
       console.log(`[${MODULE_ID}] Response keys:`, Object.keys(response || {}));
@@ -1363,7 +1457,6 @@ export class QueryHandlers {
         filename: safeFilename,
         message: `Map uploaded successfully to ${response.path}`
       };
-
     } catch (error: any) {
       console.error(`[${MODULE_ID}] Failed to upload generated map:`, error);
       return {
@@ -1382,7 +1475,7 @@ export class QueryHandlers {
     tokenId: string;
     x: number;
     y: number;
-    animate?: boolean
+    animate?: boolean;
   }): Promise<any> {
     try {
       const check = this.validateAccess(AccessTier.GM_ONLY);
@@ -1401,7 +1494,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.moveToken(data);
     } catch (error) {
-      throw new Error(`Failed to move token: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to move token: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1410,7 +1505,7 @@ export class QueryHandlers {
    */
   private async handleUpdateToken(data: {
     tokenId: string;
-    updates: Record<string, any>
+    updates: Record<string, any>;
   }): Promise<any> {
     try {
       const check = this.validateAccess(AccessTier.GM_ONLY);
@@ -1429,7 +1524,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.updateToken(data);
     } catch (error) {
-      throw new Error(`Failed to update token: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to update token: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1451,7 +1548,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.deleteTokens(data);
     } catch (error) {
-      throw new Error(`Failed to delete tokens: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to delete tokens: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1487,7 +1586,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.getTokenDetails(data);
     } catch (error) {
-      throw new Error(`Failed to get token details: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get token details: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1497,7 +1598,7 @@ export class QueryHandlers {
   private async handleToggleTokenCondition(data: {
     tokenId: string;
     conditionId: string;
-    active: boolean
+    active: boolean;
   }): Promise<any> {
     try {
       const check = this.validateAccess(AccessTier.GM_ONLY);
@@ -1519,7 +1620,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.toggleTokenCondition(data);
     } catch (error) {
-      throw new Error(`Failed to toggle token condition: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to toggle token condition: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1537,7 +1640,9 @@ export class QueryHandlers {
 
       return await this.dataAccess.getAvailableConditions();
     } catch (error) {
-      throw new Error(`Failed to get available conditions: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to get available conditions: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1582,10 +1687,12 @@ export class QueryHandlers {
         actorIdentifier: resolvedActorId,
         itemIdentifier: data.itemIdentifier,
         targets: data.targets,
-        options: data.options,
+        options: data.options
       });
     } catch (error) {
-      throw new Error(`Failed to use item: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to use item: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
 
@@ -1622,11 +1729,12 @@ export class QueryHandlers {
         query: data.query,
         type: data.type,
         category: data.category,
-        limit: data.limit,
+        limit: data.limit
       });
     } catch (error) {
-      throw new Error(`Failed to search character items: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      throw new Error(
+        `Failed to search character items: ${error instanceof Error ? error.message : 'Unknown error'}`
+      );
     }
   }
-
 }

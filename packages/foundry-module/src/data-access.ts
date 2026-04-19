@@ -531,7 +531,7 @@ class PersistentCreatureIndex {
     return {
       packId: pack.metadata.id,
       packLabel: pack.metadata.label,
-      lastModified: lastModified,
+      lastModified,
       documentCount: pack.index?.size || 0,
       checksum: this.generatePackChecksum(pack)
     };
@@ -893,13 +893,13 @@ class PersistentCreatureIndex {
           type: doc.type,
           pack: pack.metadata.id,
           packLabel: pack.metadata.label,
-          challengeRating: challengeRating,
+          challengeRating,
           creatureType: creatureType.toLowerCase(),
           size: size.toLowerCase(),
-          hitPoints: hitPoints,
-          armorClass: armorClass,
-          hasSpells: hasSpells,
-          hasLegendaryActions: hasLegendaryActions,
+          hitPoints,
+          armorClass,
+          hasSpells,
+          hasLegendaryActions,
           alignment: alignment.toLowerCase(),
           description: doc.system?.details?.biography || doc.system?.description || '',
           img: doc.img
@@ -1141,14 +1141,14 @@ class PersistentCreatureIndex {
           type: doc.type,
           pack: pack.metadata.id,
           packLabel: pack.metadata.label,
-          level: level,
-          traits: traits,
-          creatureType: creatureType,
-          rarity: rarity,
-          size: size,
-          hitPoints: hitPoints,
-          armorClass: armorClass,
-          hasSpells: hasSpells,
+          level,
+          traits,
+          creatureType,
+          rarity,
+          size,
+          hitPoints,
+          armorClass,
+          hasSpells,
           alignment: alignment.toUpperCase(),
           description: system.details?.publicNotes || system.details?.biography || '',
           img: doc.img
@@ -1253,15 +1253,15 @@ export class FoundryDataAccess {
       }),
       effects: actor.effects.map(effect => ({
         id: effect.id,
-        name: (effect as any).name || (effect as any).label || 'Unknown Effect',
-        ...((effect as any).icon ? { icon: (effect as any).icon } : {}),
-        disabled: (effect as any).disabled,
-        ...((effect as any).duration
+        name: effect.name || effect.label || 'Unknown Effect',
+        ...(effect.icon ? { icon: effect.icon } : {}),
+        disabled: effect.disabled,
+        ...(effect.duration
           ? {
               duration: {
-                type: (effect as any).duration.type || 'none',
-                duration: (effect as any).duration.duration,
-                remaining: (effect as any).duration.remaining
+                type: effect.duration.type || 'none',
+                duration: effect.duration.duration,
+                remaining: effect.duration.remaining
               }
             }
           : {})
@@ -1294,7 +1294,7 @@ export class FoundryDataAccess {
     const itemToggles: any[] = [];
 
     actor.items.forEach(item => {
-      const itemAny = item as any;
+      const itemAny = item;
 
       // Extract rule element variants (e.g., weapon variants, stance toggles)
       if (itemAny.system?.rules) {
@@ -1304,7 +1304,7 @@ export class FoundryDataAccess {
             itemVariants.push({
               itemId: item.id,
               itemName: item.name,
-              ruleIndex: ruleIndex,
+              ruleIndex,
               ruleKey: rule.key,
               label: rule.label || rule.prompt,
               ...(rule.selection ? { selected: rule.selection } : {}),
@@ -1317,7 +1317,7 @@ export class FoundryDataAccess {
             itemToggles.push({
               itemId: item.id,
               itemName: item.name,
-              ruleIndex: ruleIndex,
+              ruleIndex,
               ruleKey: rule.key,
               label: rule.label,
               option: rule.option,
@@ -1405,7 +1405,7 @@ export class FoundryDataAccess {
       throw new Error(`Character not found: ${characterIdentifier}`);
     }
 
-    const actorAny = actor as any;
+    const actorAny = actor;
     const systemId = (game.system as any).id;
     const matches: Array<any> = [];
 
@@ -1429,7 +1429,7 @@ export class FoundryDataAccess {
 
     // Search items
     for (const item of actor.items) {
-      const itemSystem = item.system as any;
+      const itemSystem = item.system;
 
       // Check type filter
       if (!matchesType(item.type)) continue;
@@ -1567,7 +1567,7 @@ export class FoundryDataAccess {
       for (const effect of effects) {
         if (matches.length >= limit) break;
 
-        const effectAny = effect as any;
+        const effectAny = effect;
         if (!matchesQuery(effectAny.name || effectAny.label)) continue;
 
         matches.push({
@@ -1639,7 +1639,7 @@ export class FoundryDataAccess {
         // In PF2e, spells have a location property pointing to their spellcasting entry
         const entryId = entry.id;
         const associatedSpells = spellItems.filter((spell: any) => {
-          const spellSystem = spell.system as any;
+          const spellSystem = spell.system;
           return spellSystem?.location?.value === entryId || spellSystem?.location === entryId;
         });
 
@@ -1707,7 +1707,7 @@ export class FoundryDataAccess {
 
       // Also capture focus spells and innate spells that might not be in entries
       const focusSpells = spellItems.filter((spell: any) => {
-        const spellSystem = spell.system as any;
+        const spellSystem = spell.system;
         return (
           spellSystem?.traits?.value?.includes('focus') || spellSystem?.category?.value === 'focus'
         );
@@ -1719,7 +1719,7 @@ export class FoundryDataAccess {
           name: 'Focus Spells',
           type: 'focus',
           spells: focusSpells.map((spell: any) => {
-            const spellSystem = spell.system as any;
+            const spellSystem = spell.system;
             const targeting = this.extractPF2eSpellTargeting(spellSystem);
             return {
               id: spell.id || '',
@@ -1835,7 +1835,7 @@ export class FoundryDataAccess {
             : undefined,
           spells: astralSpells
             .map((spell: any) => {
-              const spellSystem = spell.system as any;
+              const spellSystem = spell.system;
               const targeting = this.extractDSA5SpellTargeting(spellSystem);
               return {
                 id: spell.id || '',
@@ -1865,7 +1865,7 @@ export class FoundryDataAccess {
             : undefined,
           spells: karmaSpells
             .map((spell: any) => {
-              const spellSystem = spell.system as any;
+              const spellSystem = spell.system;
               const targeting = this.extractDSA5SpellTargeting(spellSystem);
               return {
                 id: spell.id || '',
@@ -1890,7 +1890,7 @@ export class FoundryDataAccess {
           type: 'ritual',
           spells: rituals
             .map((spell: any) => {
-              const spellSystem = spell.system as any;
+              const spellSystem = spell.system;
               const targeting = this.extractDSA5SpellTargeting(spellSystem);
               return {
                 id: spell.id || '',
@@ -2548,10 +2548,8 @@ export class FoundryDataAccess {
       // Sort by Level/CR then name for consistent ordering (system-aware)
       filteredCreatures.sort((a, b) => {
         // Get power level (CR for D&D 5e, Level for PF2e)
-        const powerA =
-          'level' in a ? (a as PF2eCreatureIndex).level : (a as DnD5eCreatureIndex).challengeRating;
-        const powerB =
-          'level' in b ? (b as PF2eCreatureIndex).level : (b as DnD5eCreatureIndex).challengeRating;
+        const powerA = 'level' in a ? a.level : a.challengeRating;
+        const powerB = 'level' in b ? b.level : b.challengeRating;
 
         if (powerA !== powerB) {
           return powerA - powerB; // Lower power first
@@ -2580,19 +2578,19 @@ export class FoundryDataAccess {
 
           // System-aware summary
           summary: isPF2e
-            ? `Level ${(creature as PF2eCreatureIndex).level} ${creature.creatureType} (${(creature as PF2eCreatureIndex).rarity}) from ${creature.packLabel}`
-            : `CR ${(creature as DnD5eCreatureIndex).challengeRating} ${creature.creatureType} from ${creature.packLabel}`,
+            ? `Level ${creature.level} ${creature.creatureType} (${creature.rarity}) from ${creature.packLabel}`
+            : `CR ${creature.challengeRating} ${creature.creatureType} from ${creature.packLabel}`,
 
           // Include all creature data (conditional based on system)
           ...(isPF2e
             ? {
-                level: (creature as PF2eCreatureIndex).level,
-                traits: (creature as PF2eCreatureIndex).traits,
-                rarity: (creature as PF2eCreatureIndex).rarity
+                level: creature.level,
+                traits: creature.traits,
+                rarity: creature.rarity
               }
             : {
-                challengeRating: (creature as DnD5eCreatureIndex).challengeRating,
-                hasLegendaryActions: (creature as DnD5eCreatureIndex).hasLegendaryActions
+                challengeRating: creature.challengeRating,
+                hasLegendaryActions: creature.hasLegendaryActions
               }),
 
           creatureType: creature.creatureType,
@@ -2632,7 +2630,7 @@ export class FoundryDataAccess {
           topPacks,
           totalCreaturesFound: results.length,
           resultsByPack: Object.fromEntries(packResults),
-          criteria: criteria,
+          criteria,
           indexMetadata: {
             totalIndexedCreatures: enhancedCreatures.length,
             searchMethod: 'enhanced_persistent_index'
@@ -2652,9 +2650,9 @@ export class FoundryDataAccess {
   private passesEnhancedCriteria(creature: EnhancedCreatureIndex, criteria: any): boolean {
     // Type guard for PF2e creatures - check for level property
     if ('level' in creature) {
-      return this.passesPF2eCriteria(creature as PF2eCreatureIndex, criteria);
+      return this.passesPF2eCriteria(creature, criteria);
     } else {
-      return this.passesDnD5eCriteria(creature as DnD5eCreatureIndex, criteria);
+      return this.passesDnD5eCriteria(creature, criteria);
     }
   }
 
@@ -2818,7 +2816,7 @@ export class FoundryDataAccess {
         topPacks: [],
         totalCreaturesFound: basicResults.length,
         resultsByPack: {},
-        criteria: criteria,
+        criteria,
         fallback: true,
         searchMethod: 'basic_fallback'
       }
@@ -3987,7 +3985,7 @@ export class FoundryDataAccess {
             ...tokenDoc,
             x: position.x,
             y: position.y,
-            actorId: actorId,
+            actorId,
             hidden: placement.hidden
           });
         } catch (error) {
@@ -4089,7 +4087,7 @@ export class FoundryDataAccess {
       // Organize created actors in a folder - use "Foundry MCP Creatures" for generic monsters
       const folderId = await this.getOrCreateFolder('Foundry MCP Creatures', 'Actor');
       if (folderId) {
-        (actorData as any).folder = folderId;
+        actorData.folder = folderId;
       }
 
       // Create the new actor
@@ -4280,7 +4278,7 @@ export class FoundryDataAccess {
             rollButtons: {
               [buttonId]: {
                 rolled: false,
-                rollFormula: rollFormula,
+                rollFormula,
                 rollLabel: buttonLabel,
                 isPublic: data.isPublic,
                 characterId: playerInfo.character?.id || '',
@@ -4756,7 +4754,7 @@ export class FoundryDataAccess {
         // Use roll.toMessage() with proper rollMode
         await roll.toMessage(messageData, {
           create: true,
-          rollMode: rollMode
+          rollMode
         });
 
         // Update the ChatMessage to reflect rolled state
@@ -4921,10 +4919,10 @@ export class FoundryDataAccess {
         if (game.socket) {
           game.socket.emit('module.foundry-mcp-bridge', {
             type: 'requestMessageUpdate',
-            buttonId: buttonId,
-            userId: userId,
-            rollLabel: rollLabel,
-            messageId: messageId,
+            buttonId,
+            userId,
+            rollLabel,
+            messageId,
             fromUserId: game.user.id,
             targetGM: onlineGM.id
           });
@@ -4943,7 +4941,7 @@ export class FoundryDataAccess {
         ...rollButtons[buttonId],
         rolled: true,
         rolledBy: userId,
-        rolledByName: rolledByName,
+        rolledByName,
         timestamp: Date.now()
       };
 
@@ -4962,7 +4960,7 @@ export class FoundryDataAccess {
           ...currentFlags,
           [MODULE_ID]: {
             ...moduleFlags,
-            rollButtons: rollButtons
+            rollButtons
           }
         }
       });
@@ -5351,8 +5349,8 @@ export class FoundryDataAccess {
       // Create new folder
       const folderData = {
         name: folderName,
-        type: type,
-        description: description,
+        type,
+        description,
         color: type === 'Actor' ? '#4a90e2' : '#f39c12', // Blue for actors, orange for journals
         sort: 0,
         parent: null,
@@ -5402,8 +5400,8 @@ export class FoundryDataAccess {
         name: scene.name,
         active: scene.active,
         dimensions: {
-          width: scene.dimensions?.width || (scene as any).width || 0,
-          height: scene.dimensions?.height || (scene as any).height || 0
+          width: scene.dimensions?.width || scene.width || 0,
+          height: scene.dimensions?.height || scene.height || 0
         },
         gridSize: scene.grid?.size || 100,
         background: scene.background?.src || scene.img || '',
@@ -6013,7 +6011,7 @@ export class FoundryDataAccess {
       throw new Error(`Item "${itemIdentifier}" not found on actor "${actor.name}"`);
     }
 
-    const itemAny = item as any;
+    const itemAny = item;
     const systemId = (game.system as any).id;
 
     // Handle targeting if targets are specified

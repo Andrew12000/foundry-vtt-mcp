@@ -639,7 +639,7 @@ Hooks.on('renderChatMessageHTML', (message: any, html: HTMLElement) => {
       const queryHandlers = foundryMCPBridge['queryHandlers'] as any;
       if (queryHandlers && queryHandlers.dataAccess) {
         // Check if any buttons in this message are already rolled
-        for (const [_buttonId, buttonData] of Object.entries(rollButtons as any)) {
+        for (const [_buttonId, buttonData] of Object.entries(rollButtons)) {
           if (buttonData && typeof buttonData === 'object' && (buttonData as any).rolled) {
             break;
           }

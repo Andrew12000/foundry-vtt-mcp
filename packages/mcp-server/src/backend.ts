@@ -606,7 +606,7 @@ async function handleGenerateMapRequest(
 
     return {
       status: 'success',
-      jobId: jobId,
+      jobId,
       message: 'Map generation started',
       estimatedTime: 'varies by hardware and quality setting'
     };
@@ -764,7 +764,7 @@ async function processMapGenerationInBackend(
     );
     foundryClient.sendMessage({
       type: 'map-generation-progress',
-      jobId: jobId,
+      jobId,
       progress: 10,
       stage: 'Starting processing...'
     });
@@ -786,7 +786,7 @@ async function processMapGenerationInBackend(
     await jobQueue.updateJobProgress(jobId, 25, 'Submitting to ComfyUI...');
     foundryClient.sendMessage({
       type: 'map-generation-progress',
-      jobId: jobId,
+      jobId,
       progress: 25,
       stage: 'Submitting to ComfyUI...'
     });
@@ -796,7 +796,7 @@ async function processMapGenerationInBackend(
       processDebugLog,
       `[${new Date().toISOString()}] Submitting job to ComfyUI...\n`
     );
-    const sizePixels = comfyuiClient.getSizePixels(job.params.size as any);
+    const sizePixels = comfyuiClient.getSizePixels(job.params.size);
     await fs2.appendFile(
       processDebugLog,
       `[${new Date().toISOString()}] Size pixels: ${sizePixels}\n`
@@ -836,7 +836,7 @@ async function processMapGenerationInBackend(
     await jobQueue.updateJobProgress(jobId, 50, 'Generating battlemap...');
     foundryClient.sendMessage({
       type: 'map-generation-progress',
-      jobId: jobId,
+      jobId,
       progress: 50,
       stage: 'Generating battlemap...'
     });
@@ -865,7 +865,7 @@ async function processMapGenerationInBackend(
         foundryClient.sendMessage({
           type: 'map-generation-progress',
           data: {
-            jobId: jobId,
+            jobId,
             progress: 50 + progressPercent / 2, // Map 0-100% to 50-100% (since we're at 50% when generation starts)
             status: 'AI generating battlemap...',
             queueInfo: {
@@ -1034,7 +1034,7 @@ async function processMapGenerationInBackend(
     let uploadResult: any;
     try {
       uploadResult = await foundryClient.query('foundry-mcp-bridge.upload-generated-map', {
-        filename: filename,
+        filename,
         imageData: base64Image
       });
 
@@ -1058,7 +1058,7 @@ async function processMapGenerationInBackend(
     await jobQueue.updateJobProgress(jobId, 95, 'Creating scene data...');
 
     // Create scene data payload (simplified version of mapgen's FoundryIntegrator)
-    const sceneSize = comfyuiClient.getSizePixels(job.params.size as any);
+    const sceneSize = comfyuiClient.getSizePixels(job.params.size);
     // Debug: Log what we received
     logger.info('Job params received', {
       scene_name: job.params.scene_name,
@@ -1119,7 +1119,7 @@ async function processMapGenerationInBackend(
     // Broadcast completion with scene data (like mapgen does)
     foundryClient.broadcastMessage({
       type: 'job-completed', // Use mapgen's message type
-      jobId: jobId,
+      jobId,
       data: {
         status: 'completed',
         result: sceneData, // Complete scene payload
@@ -1146,7 +1146,7 @@ async function processMapGenerationInBackend(
     // Emit failure to Foundry module
     foundryClient.sendMessage({
       type: 'map-generation-failed',
-      jobId: jobId,
+      jobId,
       error: error.message
     });
   }
@@ -1236,12 +1236,12 @@ async function startBackend(): Promise<void> {
     logger.info('Map generation backend components initialized (ComfyUI on localhost:31411)');
 
     // Auto-start ComfyUI if installed and autoStart is enabled
-    if (mapGenerationComfyUIClient && (mapGenerationComfyUIClient as any).config?.autoStart) {
-      const isInstalled = await (mapGenerationComfyUIClient as any).checkInstallation();
+    if (mapGenerationComfyUIClient && mapGenerationComfyUIClient.config?.autoStart) {
+      const isInstalled = await mapGenerationComfyUIClient.checkInstallation();
       if (isInstalled) {
         logger.info('Auto-starting ComfyUI service...');
         try {
-          await (mapGenerationComfyUIClient as any).startService();
+          await mapGenerationComfyUIClient.startService();
           logger.info('ComfyUI service auto-started successfully');
         } catch (error) {
           logger.warn('Failed to auto-start ComfyUI service', { error });
@@ -1441,11 +1441,11 @@ async function startBackend(): Promise<void> {
     try {
       const info = await foundryClient.query('foundry-mcp-bridge.getCurrentUser', {});
       if (info && typeof info === 'object' && 'isGM' in info) {
-        connectedUserIsGM = Boolean((info as any).isGM);
+        connectedUserIsGM = Boolean(info.isGM);
         logger.info('Connected Foundry user role', {
-          name: (info as any).name,
+          name: info.name,
           isGM: connectedUserIsGM,
-          hasCharacter: Boolean((info as any).hasCharacter)
+          hasCharacter: Boolean(info.hasCharacter)
         });
       } else {
         logger.warn(

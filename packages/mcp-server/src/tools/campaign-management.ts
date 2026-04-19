@@ -161,7 +161,7 @@ export class CampaignManagementTools {
         campaignId: campaignStructure.id,
         dashboardJournalId: journalResult.id,
         dashboardName: journalResult.name,
-        campaignStructure: campaignStructure,
+        campaignStructure,
         message: `Campaign dashboard "${request.campaignTitle}" created successfully with ${campaignStructure.parts.length} parts`
       };
     } catch (error) {

@@ -498,7 +498,7 @@ export class SocketBridge {
   emitToServer(event: string, data?: any): void {
     this.sendMessage({
       type: event,
-      data: data,
+      data,
       timestamp: Date.now()
     });
   }

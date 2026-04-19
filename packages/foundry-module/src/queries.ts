@@ -774,7 +774,7 @@ export class QueryHandlers {
       // Filter at the handler boundary to keep data-access.ts unchanged.
       if (!currentUser.isGM && Array.isArray(journals)) {
         return journals.filter((entry: JournalEntryInfo) => {
-          const doc = game.journal?.get(entry.id) as JournalEntry | undefined;
+          const doc = game.journal?.get(entry.id);
           if (!doc) return false;
           try {
             return doc.testUserPermission(currentUser, 'LIMITED');
@@ -814,7 +814,7 @@ export class QueryHandlers {
         return { error: 'No user context', success: false };
       }
       if (!currentUser.isGM) {
-        const doc = game.journal?.get(data.journalId) as JournalEntry | undefined;
+        const doc = game.journal?.get(data.journalId);
         if (!doc) {
           return { error: 'Access denied: journal not found', success: false };
         }
@@ -860,7 +860,7 @@ export class QueryHandlers {
         return { error: 'No user context', success: false };
       }
       if (!currentUser.isGM) {
-        const doc = game.journal?.get(data.journalId) as JournalEntry | undefined;
+        const doc = game.journal?.get(data.journalId);
         if (!doc) {
           return { error: 'Access denied: journal not found', success: false };
         }
@@ -1241,7 +1241,7 @@ export class QueryHandlers {
         scene_name: data.scene_name.trim(),
         size: data.size || 'medium',
         grid_size: data.grid_size || 70,
-        quality: quality
+        quality
       };
 
       // Use ComfyUIManager to communicate with backend via WebSocket
@@ -1575,9 +1575,9 @@ export class QueryHandlers {
       // the active scene (data-access.getTokenDetails uses the active
       // scene), so we resolve via canvas.scene first.
       if (!currentUser.isGM) {
-        const scene = canvas?.scene as Scene | null | undefined;
-        const tokenDoc = scene?.tokens?.get(data.tokenId) as TokenDocument | undefined;
-        const actor = tokenDoc?.actor as Actor | undefined;
+        const scene = canvas?.scene;
+        const tokenDoc = scene?.tokens?.get(data.tokenId);
+        const actor = tokenDoc?.actor;
         const ownedCheck = this.validateAccess(AccessTier.PLAYER_OWNED, actor, false);
         if (!ownedCheck.allowed) {
           return { error: ownedCheck.error, success: false };

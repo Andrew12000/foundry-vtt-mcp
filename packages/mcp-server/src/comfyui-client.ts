@@ -255,7 +255,7 @@ export class ComfyUIClient {
       port: this.config.port
     });
 
-    const mainPyPath = path.join(this.config.installPath!, 'main.py');
+    const mainPyPath = path.join(this.config.installPath, 'main.py');
 
     // Create log file for ComfyUI output (keeps process hidden on all platforms)
     const logPath = path.join(getAppDataDir(), 'comfyui.log');
@@ -642,7 +642,7 @@ export class ComfyUIClient {
         // KSampler - Configurable quality via steps
         inputs: {
           seed: input.seed || Math.floor(Math.random() * 1000000),
-          steps: steps, // low=8, medium=20, high=35
+          steps, // low=8, medium=20, high=35
           cfg: 2.5, // Lower CFG for faster convergence
           denoise: 1.0,
           sampler_name: 'dpmpp_2m_sde', // SDE variant for better quality at low steps

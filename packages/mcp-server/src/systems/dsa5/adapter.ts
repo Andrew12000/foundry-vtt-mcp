@@ -68,7 +68,7 @@ export class DSA5Adapter implements SystemAdapter {
       return false;
     }
 
-    return matchesDSA5Filters(creature, validated.data as DSA5Filters);
+    return matchesDSA5Filters(creature, validated.data);
   }
 
   getDataPaths(): Record<string, string | null> {
@@ -226,7 +226,7 @@ export class DSA5Adapter implements SystemAdapter {
       return 'ungültige Filter';
     }
 
-    return describeDSA5Filters(validated.data as DSA5Filters);
+    return describeDSA5Filters(validated.data);
   }
 
   getPowerLevel(creature: SystemCreatureIndex): number | undefined {

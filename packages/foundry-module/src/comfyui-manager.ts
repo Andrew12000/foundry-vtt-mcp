@@ -328,7 +328,7 @@ export class ComfyUIManager {
         const request = {
           type,
           requestId,
-          data: data
+          data
         };
 
         bridge.socketBridge.sendMessage(request);

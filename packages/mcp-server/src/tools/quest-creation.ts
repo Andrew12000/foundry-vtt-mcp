@@ -748,7 +748,7 @@ export class QuestCreationTools {
     // Background section (if we have enough detail to warrant it)
     if (request.location || request.questGiver || request.npcName) {
       htmlBody += '<h2>Background</h2>';
-      let backgroundText = this.generateBackgroundText(request);
+      const backgroundText = this.generateBackgroundText(request);
       htmlBody += `<p>${backgroundText}</p>`;
     }
 
@@ -995,7 +995,7 @@ export class QuestCreationTools {
    */
   private formatTextForFoundry(text: string): string {
     // Escape HTML to prevent injection
-    let escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
     // Convert line breaks to paragraphs
     const paragraphs = escaped.split('\n\n').filter(p => p.trim().length > 0);

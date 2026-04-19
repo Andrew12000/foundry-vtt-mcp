@@ -67,7 +67,7 @@ export class PF2eAdapter implements SystemAdapter {
       return false;
     }
 
-    return matchesPF2eFilters(creature, validated.data as PF2eFilters);
+    return matchesPF2eFilters(creature, validated.data);
   }
 
   getDataPaths(): Record<string, string | null> {
@@ -207,7 +207,7 @@ export class PF2eAdapter implements SystemAdapter {
       return 'invalid filters';
     }
 
-    return describePF2eFilters(validated.data as PF2eFilters);
+    return describePF2eFilters(validated.data);
   }
 
   getPowerLevel(creature: SystemCreatureIndex): number | undefined {

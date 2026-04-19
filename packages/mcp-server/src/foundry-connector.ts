@@ -279,7 +279,7 @@ export class FoundryConnector {
       signalingWs.send(
         JSON.stringify({
           type: 'webrtc-answer',
-          answer: answer
+          answer
         })
       );
 

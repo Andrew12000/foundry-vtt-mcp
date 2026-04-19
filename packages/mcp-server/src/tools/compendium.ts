@@ -389,7 +389,7 @@ export class CompendiumTools {
     try {
       // Use the proper document retrieval method that already exists in actor creation
       const item = await this.foundryClient.query('foundry-mcp-bridge.getCompendiumDocumentFull', {
-        packId: packId,
+        packId,
         documentId: itemId
       });
 

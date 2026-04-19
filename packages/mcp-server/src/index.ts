@@ -155,7 +155,7 @@ class BackendClient {
 
       this.log('startBackend(): spawning', { path: backendPath });
 
-      const child = spawn(process.execPath, [backendPath!], {
+      const child = spawn(process.execPath, [backendPath], {
         detached: false, // Stay attached to monitor backend
 
         stdio: ['ignore', 'ignore', 'pipe'] // Capture stderr to detect exit

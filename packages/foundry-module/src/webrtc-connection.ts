@@ -222,10 +222,10 @@ export class WebRTCConnection {
 
           const chunkMessage = {
             type: 'chunked-message',
-            chunkId: chunkId,
+            chunkId,
             chunkIndex: i,
-            totalChunks: totalChunks,
-            chunk: chunk,
+            totalChunks,
+            chunk,
             originalType: message.type,
             originalId: message.id
           };

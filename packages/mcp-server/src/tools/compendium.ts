@@ -4,18 +4,12 @@ import { Logger } from '../logger.js';
 import { SystemRegistry } from '../systems/system-registry.js';
 import {
   detectGameSystem,
-  getSystemPaths,
   getCreatureLevel,
   getCreatureType,
   hasSpellcasting,
-  formatSystemError,
   type GameSystem
 } from '../utils/system-detection.js';
-import {
-  GenericFiltersSchema,
-  describeFilters,
-  type GenericFilters
-} from '../utils/compendium-filters.js';
+import { GenericFiltersSchema, describeFilters } from '../utils/compendium-filters.js';
 
 export interface CompendiumToolsOptions {
   foundryClient: FoundryClient;
@@ -1124,46 +1118,44 @@ export class CompendiumTools {
     return sanitized;
   }
 
-  private stripHtml(text: string | any): string {
+  private stripHtml(text: unknown): string {
     if (!text) return '';
 
-    // Handle objects with value property (e.g., {value: "text"})
-    if (typeof text === 'object' && text !== null) {
-      if (text.value) {
-        text = text.value;
-      } else if (text.content) {
-        text = text.content;
-      } else {
-        // For other objects, try to stringify or return empty
-        try {
-          text = JSON.stringify(text);
-        } catch {
-          return '';
-        }
-      }
-    }
-
-    // Handle arrays
     if (Array.isArray(text)) {
       return text.map(item => this.stripHtml(item)).join(' ');
     }
 
-    // Ensure we have a string before calling replace()
-    if (typeof text !== 'string') {
-      const stringified = String(text || '');
-      if (!stringified || stringified === '[object Object]') {
-        return '';
+    let str: string;
+    if (typeof text === 'object' && text !== null) {
+      const obj = text as Record<string, unknown>;
+      if (typeof obj.value === 'string') {
+        str = obj.value;
+      } else if (typeof obj.content === 'string') {
+        str = obj.content;
+      } else {
+        try {
+          str = JSON.stringify(text);
+        } catch {
+          return '';
+        }
       }
-      text = stringified;
+    } else if (typeof text === 'string') {
+      str = text;
+    } else {
+      str = String(text);
     }
 
-    return text.replace(/<[^>]*>/g, '').trim();
+    if (!str || str === '[object Object]') {
+      return '';
+    }
+
+    return str.replace(/<[^>]*>/g, '').trim();
   }
 
   private truncateText(text: string, maxLength: number): string {
     if (!text || text.length <= maxLength) {
       return text;
     }
-    return text.substring(0, maxLength - 3) + '...';
+    return `${text.substring(0, maxLength - 3)}...`;
   }
 }

@@ -5,13 +5,8 @@ import { z } from 'zod';
 import { FoundryClient } from '../foundry-client.js';
 import { ErrorHandler } from '../utils/error-handler.js';
 import { Logger } from '../logger.js';
-import {
-  CampaignStructureSchema,
-  CampaignPartSchema,
-  CampaignTemplateSchema,
-  CampaignPartTypeSchema
-} from '@foundry-mcp/shared';
-import type { CampaignStructure, CampaignPart, CampaignTemplate } from '@foundry-mcp/shared';
+import { CampaignPartTypeSchema } from '@foundry-mcp/shared';
+import type { CampaignStructure, CampaignPart, CampaignSubPart } from '@foundry-mcp/shared';
 
 export class CampaignManagementTools {
   private foundryClient: FoundryClient;
@@ -512,7 +507,6 @@ export class CampaignManagementTools {
     partNumber: number,
     campaign: CampaignStructure
   ): string {
-    const statusIcon = this.getStatusIcon(part.status);
     const isLocked = this.isPartLocked(part, campaign);
     const lockIcon = isLocked ? '[LOCKED] ' : '';
 
@@ -577,7 +571,7 @@ export class CampaignManagementTools {
   /**
    * Generate interactive status toggle element for Foundry hook system
    */
-  private generateStatusTracker(part: CampaignPart | any, campaignId: string): string {
+  private generateStatusTracker(part: CampaignPart | CampaignSubPart, campaignId: string): string {
     const statusIcon = this.getStatusIcon(part.status);
     const statusDisplay = this.formatStatus(part.status);
     const statusClass = part.status.replace('_', '-'); // Convert to CSS class format

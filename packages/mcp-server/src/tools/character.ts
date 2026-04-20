@@ -3,11 +3,242 @@ import { FoundryClient } from '../foundry-client.js';
 import { Logger } from '../logger.js';
 import { SystemRegistry } from '../systems/system-registry.js';
 import { detectGameSystem, type GameSystem } from '../utils/system-detection.js';
+import type { CharacterInfo, CharacterItem, CharacterEffect } from '@foundry-mcp/shared';
 
 export interface CharacterToolsOptions {
   foundryClient: FoundryClient;
   logger: Logger;
   systemRegistry?: SystemRegistry;
+}
+
+interface ToolDefinition {
+  name: string;
+  description: string;
+  inputSchema: {
+    type: 'object';
+    properties: Record<string, unknown>;
+    required?: string[];
+  };
+}
+
+interface BridgeErrorResponse {
+  success: false;
+  error?: string;
+}
+
+interface ActorListItem {
+  id: string;
+  name: string;
+  type: string;
+  img?: string;
+}
+
+interface UseItemResult {
+  success?: boolean;
+  error?: string;
+  actorName?: string;
+  itemName?: string;
+  targets?: unknown;
+  [key: string]: unknown;
+}
+
+interface SearchItemsResult {
+  success?: boolean;
+  error?: string;
+  characterName?: string;
+  matches?: unknown[];
+  [key: string]: unknown;
+}
+
+interface CharacterAction {
+  name: string;
+  type?: string;
+  itemId?: string;
+  traits?: string[];
+  variants?: unknown[];
+  ready?: boolean;
+  description?: string;
+  actions?: number | string;
+}
+
+interface Spell {
+  id: string;
+  name: string;
+  level?: number;
+  prepared?: boolean;
+  expended?: boolean;
+  traits?: string[];
+  actionCost?: number | string;
+  range?: string;
+  target?: string;
+  area?: string;
+}
+
+interface SpellcastingEntry {
+  name: string;
+  type?: string;
+  tradition?: string;
+  ability?: string;
+  dc?: number;
+  attack?: number;
+  slots?: Record<string, unknown>;
+  spells?: Spell[];
+}
+
+interface CharacterData extends CharacterInfo {
+  actions?: CharacterAction[];
+  spellcasting?: SpellcastingEntry[];
+}
+
+interface AbilityScore {
+  value?: number;
+  mod?: number;
+}
+
+interface SkillData {
+  value?: number;
+  proficient?: boolean;
+  ability?: string;
+}
+
+interface SaveData {
+  value?: number;
+  proficient?: boolean;
+}
+
+interface HitPoints {
+  value?: number;
+  max?: number;
+  temp?: number;
+}
+
+interface ArmorClass {
+  value?: number;
+}
+
+interface Attributes {
+  hp?: HitPoints;
+  ac?: ArmorClass;
+}
+
+interface LevelDetail {
+  value?: number;
+}
+
+interface Details {
+  level?: LevelDetail;
+  class?: unknown;
+  race?: unknown;
+  ancestry?: unknown;
+}
+
+interface ActorSystem {
+  abilities?: Record<string, unknown>;
+  skills?: Record<string, unknown>;
+  saves?: Record<string, unknown>;
+  attributes?: Attributes;
+  details?: Details;
+  level?: number;
+}
+
+interface ItemTraits {
+  value?: string[];
+  rarity?: string;
+}
+
+interface ItemLevelObject {
+  value?: number;
+}
+
+interface ItemActionType {
+  value?: string;
+}
+
+interface ItemSystem {
+  quantity?: number;
+  traits?: ItemTraits;
+  level?: ItemLevelObject | number;
+  actionType?: ItemActionType;
+  description?: { value?: string } | string;
+  actions?: { value?: number | string };
+  equipped?: unknown;
+  attunement?: unknown;
+}
+
+interface FormattedItem {
+  id: string;
+  name: string;
+  type: string;
+  quantity?: number;
+  traits?: string[];
+  rarity?: string;
+  level?: number;
+  actionType?: string;
+  equipped?: unknown;
+  attunement?: unknown;
+}
+
+interface FormattedAction {
+  name: string;
+  type?: string;
+  traits?: string[];
+  actionCost?: number | string;
+  itemId?: string;
+}
+
+interface FormattedSpell {
+  id: string;
+  name: string;
+  level?: number;
+  prepared?: false;
+  expended?: true;
+  traits?: string[];
+  actionCost?: number | string;
+  range?: string;
+  target?: string;
+  area?: string;
+}
+
+interface FormattedSpellcasting {
+  name: string;
+  type?: string;
+  tradition?: string;
+  ability?: string;
+  dc?: number;
+  attack?: number;
+  slots?: Record<string, unknown>;
+  spells?: FormattedSpell[];
+  spellCount?: number;
+}
+
+interface FormattedEffect {
+  id: string;
+  name: string;
+  disabled: boolean;
+  duration: { type: string; remaining?: number } | null;
+  hasIcon: boolean;
+}
+
+interface BasicInfo {
+  hitPoints?: { current?: number; max?: number; temp: number };
+  armorClass?: number;
+  level?: number;
+  class?: unknown;
+  race?: unknown;
+  ancestry?: unknown;
+}
+
+interface CharacterResponse {
+  id: string;
+  name: string;
+  type: string;
+  basicInfo: BasicInfo;
+  stats: Record<string, unknown>;
+  items: FormattedItem[];
+  effects: FormattedEffect[];
+  hasImage: boolean;
+  actions?: FormattedAction[];
+  spellcasting?: FormattedSpellcasting[];
 }
 
 export class CharacterTools {
@@ -19,7 +250,7 @@ export class CharacterTools {
   constructor({ foundryClient, logger, systemRegistry }: CharacterToolsOptions) {
     this.foundryClient = foundryClient;
     this.logger = logger.child({ component: 'CharacterTools' });
-    this.systemRegistry = systemRegistry || null;
+    this.systemRegistry = systemRegistry ?? null;
   }
 
   /**
@@ -36,7 +267,7 @@ export class CharacterTools {
    * Tool: get-character
    * Retrieve detailed information about a specific character
    */
-  getToolDefinitions() {
+  getToolDefinitions(): ToolDefinition[] {
     return [
       {
         name: 'get-character',
@@ -160,7 +391,7 @@ export class CharacterTools {
     ];
   }
 
-  async handleGetCharacter(args: any): Promise<any> {
+  async handleGetCharacter(args: unknown): Promise<unknown> {
     const schema = z.object({
       identifier: z.string().min(1, 'Character identifier cannot be empty')
     });
@@ -170,21 +401,22 @@ export class CharacterTools {
     this.logger.info('Getting character information', { identifier });
 
     try {
-      const characterData = await this.foundryClient.query('foundry-mcp-bridge.getCharacterInfo', {
+      const characterData = (await this.foundryClient.query('foundry-mcp-bridge.getCharacterInfo', {
         characterName: identifier
-      });
+      })) as CharacterData | BridgeErrorResponse;
 
-      if (characterData?.success === false) {
-        throw new Error(characterData.error || 'Access denied');
+      if ('success' in characterData && characterData.success === false) {
+        throw new Error(characterData.error ?? 'Access denied');
       }
 
+      const character = characterData as CharacterData;
+
       this.logger.debug('Successfully retrieved character data', {
-        characterId: characterData.id,
-        characterName: characterData.name
+        characterId: character.id,
+        characterName: character.name
       });
 
-      // Format the response for Claude
-      return await this.formatCharacterResponse(characterData);
+      return await this.formatCharacterResponse(character);
     } catch (error) {
       this.logger.error('Failed to get character information', error);
       throw new Error(
@@ -193,7 +425,7 @@ export class CharacterTools {
     }
   }
 
-  async handleGetCharacterEntity(args: any): Promise<any> {
+  async handleGetCharacterEntity(args: unknown): Promise<unknown> {
     const schema = z.object({
       characterIdentifier: z.string().min(1, 'Character identifier cannot be empty'),
       entityIdentifier: z.string().min(1, 'Entity identifier cannot be empty')
@@ -204,22 +436,22 @@ export class CharacterTools {
     this.logger.info('Getting character entity', { characterIdentifier, entityIdentifier });
 
     try {
-      // First get the character
-      const characterData = await this.foundryClient.query('foundry-mcp-bridge.getCharacterInfo', {
+      const characterData = (await this.foundryClient.query('foundry-mcp-bridge.getCharacterInfo', {
         characterName: characterIdentifier
-      });
+      })) as CharacterData | BridgeErrorResponse;
 
-      if (characterData?.success === false) {
-        throw new Error(characterData.error || 'Access denied');
+      if ('success' in characterData && characterData.success === false) {
+        throw new Error(characterData.error ?? 'Access denied');
       }
 
-      // Try to find the entity in different collections
-      let entity = null;
-      let entityType = null;
+      const character = characterData as CharacterData;
+
+      let entity: CharacterItem | CharacterAction | CharacterEffect | undefined;
+      let entityType: 'item' | 'action' | 'effect' | null = null;
 
       // 1. Try to find as an item (by ID or name)
-      entity = characterData.items?.find(
-        (i: any) =>
+      entity = character.items?.find(
+        (i: CharacterItem) =>
           i.id === entityIdentifier || i.name.toLowerCase() === entityIdentifier.toLowerCase()
       );
       if (entity) {
@@ -227,9 +459,9 @@ export class CharacterTools {
       }
 
       // 2. Try to find as an action (by name)
-      if (!entity && characterData.actions) {
-        entity = characterData.actions.find(
-          (a: any) => a.name.toLowerCase() === entityIdentifier.toLowerCase()
+      if (!entity && character.actions) {
+        entity = character.actions.find(
+          (a: CharacterAction) => a.name.toLowerCase() === entityIdentifier.toLowerCase()
         );
         if (entity) {
           entityType = 'action';
@@ -237,9 +469,9 @@ export class CharacterTools {
       }
 
       // 3. Try to find as an effect (by name)
-      if (!entity && characterData.effects) {
-        entity = characterData.effects.find(
-          (e: any) => e.name.toLowerCase() === entityIdentifier.toLowerCase()
+      if (!entity && character.effects) {
+        entity = character.effects.find(
+          (e: CharacterEffect) => e.name.toLowerCase() === entityIdentifier.toLowerCase()
         );
         if (entity) {
           entityType = 'effect';
@@ -257,47 +489,60 @@ export class CharacterTools {
         entityName: entity.name
       });
 
-      // Return full entity details based on type
       if (entityType === 'item') {
+        const item = entity as CharacterItem;
+        const system = (item.system ?? {}) as ItemSystem;
+        const description =
+          typeof system.description === 'object' && system.description !== null
+            ? (system.description.value ?? '')
+            : ((system.description as string | undefined) ?? '');
+        const level =
+          typeof system.level === 'object' && system.level !== null
+            ? system.level.value
+            : (system.level as number | undefined);
+
         return {
           entityType: 'item',
-          id: entity.id,
-          name: entity.name,
-          type: entity.type,
-          description: entity.system?.description?.value || entity.system?.description || '',
-          traits: entity.system?.traits?.value || [],
-          rarity: entity.system?.traits?.rarity || 'common',
-          level: entity.system?.level?.value ?? entity.system?.level,
-          actionType: entity.system?.actionType?.value,
-          actions: entity.system?.actions?.value,
-          quantity: entity.system?.quantity || 1,
-          equipped: entity.system?.equipped,
-          attunement: entity.system?.attunement,
-          hasImage: !!entity.img,
-          // Include full system data for advanced use cases
-          system: entity.system
+          id: item.id,
+          name: item.name,
+          type: item.type,
+          description,
+          traits: system.traits?.value ?? [],
+          rarity: system.traits?.rarity ?? 'common',
+          level,
+          actionType: system.actionType?.value,
+          actions: system.actions?.value,
+          quantity: system.quantity ?? 1,
+          equipped: system.equipped,
+          attunement: system.attunement,
+          hasImage: !!item.img,
+          system: item.system
         };
       } else if (entityType === 'action') {
+        const action = entity as CharacterAction;
         return {
           entityType: 'action',
-          name: entity.name,
-          type: entity.type,
-          itemId: entity.itemId,
-          traits: entity.traits || [],
-          variants: entity.variants || [],
-          ready: entity.ready,
-          description: entity.description || 'Action from character strikes/abilities'
+          name: action.name,
+          type: action.type,
+          itemId: action.itemId,
+          traits: action.traits ?? [],
+          variants: action.variants ?? [],
+          ready: action.ready,
+          description: action.description ?? 'Action from character strikes/abilities'
         };
       } else if (entityType === 'effect') {
+        const effect = entity as CharacterEffect & {
+          description?: string;
+          traits?: string[];
+        };
         return {
+          ...effect,
           entityType: 'effect',
-          id: entity.id,
-          name: entity.name,
-          description: entity.description || entity.name,
-          traits: entity.traits || [],
-          duration: entity.duration,
-          // Include full effect data
-          ...entity
+          id: effect.id,
+          name: effect.name,
+          description: effect.description ?? effect.name,
+          traits: effect.traits ?? [],
+          duration: effect.duration
         };
       }
 
@@ -310,7 +555,7 @@ export class CharacterTools {
     }
   }
 
-  async handleListCharacters(args: any): Promise<any> {
+  async handleListCharacters(args: unknown): Promise<unknown> {
     const schema = z.object({
       type: z.string().optional()
     });
@@ -320,13 +565,14 @@ export class CharacterTools {
     this.logger.info('Listing characters', { type });
 
     try {
-      const actors = await this.foundryClient.query('foundry-mcp-bridge.listActors', { type });
+      const actors = (await this.foundryClient.query('foundry-mcp-bridge.listActors', {
+        type
+      })) as ActorListItem[];
 
       this.logger.debug('Successfully retrieved character list', { count: actors.length });
 
-      // Format the response for Claude
       return {
-        characters: actors.map((actor: any) => ({
+        characters: actors.map((actor: ActorListItem) => ({
           id: actor.id,
           name: actor.name,
           type: actor.type,
@@ -343,7 +589,7 @@ export class CharacterTools {
     }
   }
 
-  async handleUseItem(args: any): Promise<any> {
+  async handleUseItem(args: unknown): Promise<unknown> {
     const schema = z.object({
       actorIdentifier: z.string().min(1, 'Actor identifier cannot be empty'),
       itemIdentifier: z.string().min(1, 'Item identifier cannot be empty'),
@@ -366,19 +612,19 @@ export class CharacterTools {
     });
 
     try {
-      const result = await this.foundryClient.query('foundry-mcp-bridge.useItem', {
+      const result = (await this.foundryClient.query('foundry-mcp-bridge.useItem', {
         actorIdentifier,
         itemIdentifier,
         targets,
         options: {
           consume: consume ?? true,
           spellLevel,
-          skipDialog: skipDialog ?? true // Default to skipping dialogs for MCP automation
+          skipDialog: skipDialog ?? true
         }
-      });
+      })) as UseItemResult;
 
       if (result?.success === false) {
-        throw new Error(result.error || 'Access denied');
+        throw new Error(result.error ?? 'Access denied');
       }
 
       this.logger.debug('Successfully used item', {
@@ -396,7 +642,7 @@ export class CharacterTools {
     }
   }
 
-  async handleSearchCharacterItems(args: any): Promise<any> {
+  async handleSearchCharacterItems(args: unknown): Promise<unknown> {
     const schema = z.object({
       characterIdentifier: z.string().min(1, 'Character identifier cannot be empty'),
       query: z.string().optional(),
@@ -416,21 +662,21 @@ export class CharacterTools {
     });
 
     try {
-      const result = await this.foundryClient.query('foundry-mcp-bridge.searchCharacterItems', {
+      const result = (await this.foundryClient.query('foundry-mcp-bridge.searchCharacterItems', {
         characterIdentifier,
         query,
         type,
         category,
         limit: limit ?? 20
-      });
+      })) as SearchItemsResult;
 
       if (result?.success === false) {
-        throw new Error(result.error || 'Access denied');
+        throw new Error(result.error ?? 'Access denied');
       }
 
       this.logger.debug('Successfully searched character items', {
         characterName: result.characterName,
-        matchCount: result.matches?.length || 0
+        matchCount: result.matches?.length ?? 0
       });
 
       return result;
@@ -442,93 +688,85 @@ export class CharacterTools {
     }
   }
 
-  private async formatCharacterResponse(characterData: any): Promise<any> {
-    const response: any = {
+  private async formatCharacterResponse(characterData: CharacterData): Promise<CharacterResponse> {
+    const response: CharacterResponse = {
       id: characterData.id,
       name: characterData.name,
       type: characterData.type,
       basicInfo: this.extractBasicInfo(characterData),
       stats: await this.extractStats(characterData),
-      items: this.formatItems(characterData.items || []),
-      effects: this.formatEffects(characterData.effects || []),
+      items: this.formatItems(characterData.items ?? []),
+      effects: this.formatEffects(characterData.effects ?? []),
       hasImage: !!characterData.img
     };
 
-    // Add actions with minimal data (name, traits, action cost only - no variants)
     if (characterData.actions && characterData.actions.length > 0) {
       response.actions = this.formatActions(characterData.actions);
     }
 
-    // Add spellcasting data with spell lists
     if (characterData.spellcasting && characterData.spellcasting.length > 0) {
       response.spellcasting = this.formatSpellcasting(characterData.spellcasting);
     }
 
-    // Exclude itemVariants and itemToggles - these are verbose and can be fetched via get-character-entity if needed
-
     return response;
   }
 
-  private formatSpellcasting(spellcastingEntries: any[]): any[] {
-    return spellcastingEntries.map(entry => {
-      const formatted: any = {
-        name: entry.name,
-        type: entry.type
+  private formatSpellcasting(spellcastingEntries: SpellcastingEntry[]): FormattedSpellcasting[] {
+    return spellcastingEntries.map((entry: SpellcastingEntry) => {
+      const formatted: FormattedSpellcasting = {
+        name: entry.name
       };
 
-      // Include tradition for PF2e (arcane, divine, primal, occult)
+      if (entry.type) {
+        formatted.type = entry.type;
+      }
+
       if (entry.tradition) {
         formatted.tradition = entry.tradition;
       }
 
-      // Include spellcasting ability
       if (entry.ability) {
         formatted.ability = entry.ability;
       }
 
-      // Include DC and attack bonus
-      if (entry.dc) {
+      if (entry.dc !== undefined) {
         formatted.dc = entry.dc;
       }
-      if (entry.attack) {
+      if (entry.attack !== undefined) {
         formatted.attack = entry.attack;
       }
 
-      // Include spell slots if available
       if (entry.slots && Object.keys(entry.slots).length > 0) {
         formatted.slots = entry.slots;
       }
 
-      // Format spells - minimal data for browsing, use get-character-entity for full details
       if (entry.spells && entry.spells.length > 0) {
-        formatted.spells = entry.spells.map((spell: any) => {
-          const spellData: any = {
+        formatted.spells = entry.spells.map((spell: Spell) => {
+          const spellData: FormattedSpell = {
             id: spell.id,
-            name: spell.name,
-            level: spell.level
+            name: spell.name
           };
 
-          // Only include prepared status if it's false (assumed prepared by default)
+          if (spell.level !== undefined) {
+            spellData.level = spell.level;
+          }
+
           if (spell.prepared === false) {
             spellData.prepared = false;
           }
 
-          // Include expended status if spell slot has been used
           if (spell.expended) {
             spellData.expended = true;
           }
 
-          // Include traits for PF2e spells (for filtering by damage type, etc.)
           if (spell.traits && spell.traits.length > 0) {
             spellData.traits = spell.traits;
           }
 
-          // Include action cost
-          if (spell.actionCost) {
+          if (spell.actionCost !== undefined) {
             spellData.actionCost = spell.actionCost;
           }
 
-          // Include targeting info - helps Claude decide whether to specify targets
           if (spell.range) {
             spellData.range = spell.range;
           }
@@ -549,25 +787,24 @@ export class CharacterTools {
     });
   }
 
-  private formatActions(actions: any[]): any[] {
-    // Return minimal action data - just enough to identify and filter
-    return actions.map(action => {
-      const formatted: any = {
-        name: action.name,
-        type: action.type
+  private formatActions(actions: CharacterAction[]): FormattedAction[] {
+    return actions.map((action: CharacterAction) => {
+      const formatted: FormattedAction = {
+        name: action.name
       };
 
-      // Include traits if present (for filtering, e.g., "fire" attacks, "concentrate" actions)
+      if (action.type) {
+        formatted.type = action.type;
+      }
+
       if (action.traits && action.traits.length > 0) {
         formatted.traits = action.traits;
       }
 
-      // Include action cost (e.g., 1, 2, 3 actions, reaction, free)
       if (action.actions !== undefined) {
         formatted.actionCost = action.actions;
       }
 
-      // Include itemId for cross-referencing with items
       if (action.itemId) {
         formatted.itemId = action.itemId;
       }
@@ -576,50 +813,49 @@ export class CharacterTools {
     });
   }
 
-  private extractBasicInfo(characterData: any): any {
-    const system = characterData.system || {};
+  private extractBasicInfo(characterData: CharacterData): BasicInfo {
+    const system = (characterData.system ?? {}) as ActorSystem;
 
-    // Extract common fields that exist across different game systems
-    const basicInfo: any = {};
+    const basicInfo: BasicInfo = {};
 
-    // D&D 5e / PF2e common fields
     if (system.attributes) {
       if (system.attributes.hp) {
-        basicInfo.hitPoints = {
-          current: system.attributes.hp.value,
-          max: system.attributes.hp.max,
-          temp: system.attributes.hp.temp || 0
+        const hp: { current?: number; max?: number; temp: number } = {
+          temp: system.attributes.hp.temp ?? 0
         };
+        if (system.attributes.hp.value !== undefined) {
+          hp.current = system.attributes.hp.value;
+        }
+        if (system.attributes.hp.max !== undefined) {
+          hp.max = system.attributes.hp.max;
+        }
+        basicInfo.hitPoints = hp;
       }
-      if (system.attributes.ac) {
+      if (system.attributes.ac?.value !== undefined) {
         basicInfo.armorClass = system.attributes.ac.value;
       }
     }
 
-    // Level information
-    if (system.details?.level?.value) {
+    if (system.details?.level?.value !== undefined) {
       basicInfo.level = system.details.level.value;
-    } else if (system.level) {
+    } else if (system.level !== undefined) {
       basicInfo.level = system.level;
     }
 
-    // Class information
-    if (system.details?.class) {
+    if (system.details?.class !== undefined) {
       basicInfo.class = system.details.class;
     }
 
-    // Race/ancestry information
-    if (system.details?.race) {
+    if (system.details?.race !== undefined) {
       basicInfo.race = system.details.race;
-    } else if (system.details?.ancestry) {
+    } else if (system.details?.ancestry !== undefined) {
       basicInfo.ancestry = system.details.ancestry;
     }
 
     return basicInfo;
   }
 
-  private async extractStats(characterData: any): Promise<any> {
-    // Try using system adapter if available
+  private async extractStats(characterData: CharacterData): Promise<Record<string, unknown>> {
     if (this.systemRegistry) {
       try {
         const gameSystem = await this.getGameSystem();
@@ -629,7 +865,7 @@ export class CharacterTools {
           this.logger.debug('Using system adapter for character stats extraction', {
             system: gameSystem
           });
-          return adapter.extractCharacterStats(characterData);
+          return adapter.extractCharacterStats(characterData) as Record<string, unknown>;
         }
       } catch (error) {
         this.logger.warn('Failed to use system adapter, falling back to legacy extraction', {
@@ -638,45 +874,48 @@ export class CharacterTools {
       }
     }
 
-    // Legacy extraction (backwards compatibility)
-    const system = characterData.system || {};
-    const stats: any = {};
+    const system = (characterData.system ?? {}) as ActorSystem;
+    const stats: {
+      abilities?: Record<string, { score: number; modifier: number }>;
+      skills?: Record<string, { value: number; proficient: boolean; ability: string }>;
+      saves?: Record<string, { value: number; proficient: boolean }>;
+    } = {};
 
-    // Ability scores (D&D 5e style)
     if (system.abilities) {
       stats.abilities = {};
       for (const [key, ability] of Object.entries(system.abilities)) {
         if (typeof ability === 'object' && ability !== null) {
+          const a = ability as AbilityScore;
           stats.abilities[key] = {
-            score: (ability as any).value || 10,
-            modifier: (ability as any).mod || 0
+            score: a.value ?? 10,
+            modifier: a.mod ?? 0
           };
         }
       }
     }
 
-    // Skills
     if (system.skills) {
       stats.skills = {};
       for (const [key, skill] of Object.entries(system.skills)) {
         if (typeof skill === 'object' && skill !== null) {
+          const s = skill as SkillData;
           stats.skills[key] = {
-            value: (skill as any).value || 0,
-            proficient: (skill as any).proficient || false,
-            ability: (skill as any).ability || ''
+            value: s.value ?? 0,
+            proficient: s.proficient ?? false,
+            ability: s.ability ?? ''
           };
         }
       }
     }
 
-    // Saves
     if (system.saves) {
       stats.saves = {};
       for (const [key, save] of Object.entries(system.saves)) {
         if (typeof save === 'object' && save !== null) {
+          const sv = save as SaveData;
           stats.saves[key] = {
-            value: (save as any).value || 0,
-            proficient: (save as any).proficient || false
+            value: sv.value ?? 0,
+            proficient: sv.proficient ?? false
           };
         }
       }
@@ -685,78 +924,67 @@ export class CharacterTools {
     return stats;
   }
 
-  private formatItems(items: any[]): any[] {
-    // Return ALL items with minimal data
-    return items.map(item => {
-      // Return minimal data - just enough to identify and filter items
-      const formattedItem: any = {
+  private formatItems(items: CharacterItem[]): FormattedItem[] {
+    return items.map((item: CharacterItem) => {
+      const system = (item.system ?? {}) as ItemSystem;
+
+      const formattedItem: FormattedItem = {
         id: item.id,
         name: item.name,
         type: item.type
       };
 
-      // Include quantity if present
-      if (item.system?.quantity !== undefined && item.system.quantity !== 1) {
-        formattedItem.quantity = item.system.quantity;
+      if (system.quantity !== undefined && system.quantity !== 1) {
+        formattedItem.quantity = system.quantity;
       }
 
-      // Include traits for PF2e items (feats, equipment, spells, etc.)
-      if (item.system?.traits?.value) {
-        formattedItem.traits = Array.isArray(item.system.traits.value)
-          ? item.system.traits.value
-          : [];
+      if (system.traits?.value) {
+        formattedItem.traits = Array.isArray(system.traits.value) ? system.traits.value : [];
       }
 
-      // Include rarity for PF2e items
-      if (item.system?.traits?.rarity) {
-        formattedItem.rarity = item.system.traits.rarity;
+      if (system.traits?.rarity) {
+        formattedItem.rarity = system.traits.rarity;
       }
 
-      // Include level for PF2e items (feats, spells, etc.)
-      if (item.system?.level?.value !== undefined) {
-        formattedItem.level = item.system.level.value;
-      } else if (item.system?.level !== undefined) {
-        formattedItem.level = item.system.level;
+      if (typeof system.level === 'object' && system.level !== null) {
+        if (system.level.value !== undefined) {
+          formattedItem.level = system.level.value;
+        }
+      } else if (typeof system.level === 'number') {
+        formattedItem.level = system.level;
       }
 
-      // Include action cost for PF2e feats/actions
-      if (item.system?.actionType?.value) {
-        formattedItem.actionType = item.system.actionType.value;
+      if (system.actionType?.value) {
+        formattedItem.actionType = system.actionType.value;
       }
 
-      // Include equipped status for equippable items
-      if (item.system?.equipped !== undefined) {
-        formattedItem.equipped = item.system.equipped;
+      if (system.equipped !== undefined) {
+        formattedItem.equipped = system.equipped;
       }
 
-      // Include attuned status for D&D 5e magic items
-      if (item.system?.attunement !== undefined) {
-        formattedItem.attunement = item.system.attunement;
+      if (system.attunement !== undefined) {
+        formattedItem.attunement = system.attunement;
       }
 
       return formattedItem;
     });
   }
 
-  private formatEffects(effects: any[]): any[] {
-    return effects.map(effect => ({
-      id: effect.id,
-      name: effect.name,
-      disabled: effect.disabled,
-      duration: effect.duration
-        ? {
-            type: effect.duration.type,
-            remaining: effect.duration.remaining
-          }
-        : null,
-      hasIcon: !!effect.icon
-    }));
-  }
+  private formatEffects(effects: CharacterEffect[]): FormattedEffect[] {
+    return effects.map((effect: CharacterEffect) => {
+      const duration: { type: string; remaining?: number } | null = effect.duration
+        ? effect.duration.remaining !== undefined
+          ? { type: effect.duration.type, remaining: effect.duration.remaining }
+          : { type: effect.duration.type }
+        : null;
 
-  private truncateText(text: string, maxLength: number): string {
-    if (!text || text.length <= maxLength) {
-      return text;
-    }
-    return text.substring(0, maxLength - 3) + '...';
+      return {
+        id: effect.id,
+        name: effect.name,
+        disabled: effect.disabled,
+        duration,
+        hasIcon: !!effect.icon
+      };
+    });
   }
 }

@@ -11,12 +11,7 @@ import type {
   SystemCreatureIndex,
   DSA5CreatureIndex
 } from '../types.js';
-import {
-  DSA5FiltersSchema,
-  matchesDSA5Filters,
-  describeDSA5Filters,
-  type DSA5Filters
-} from './filters.js';
+import { DSA5FiltersSchema, matchesDSA5Filters, describeDSA5Filters } from './filters.js';
 import { FIELD_PATHS, getExperienceLevel, EIGENSCHAFT_NAMES } from './constants.js';
 
 /**
@@ -49,15 +44,15 @@ export class DSA5Adapter implements SystemAdapter {
    * This is called by the index builder in Foundry's browser context
    */
   extractCreatureData(
-    doc: any,
-    pack: any
+    _doc: any,
+    _pack: any
   ): { creature: SystemCreatureIndex; errors: number } | null {
     // Implementation is in index-builder.ts since it runs in browser
     // This method is here for type compliance but delegates to IndexBuilder
     throw new Error('extractCreatureData should be called from DSA5IndexBuilder, not the adapter');
   }
 
-  getFilterSchema() {
+  getFilterSchema(): typeof DSA5FiltersSchema {
     return DSA5FiltersSchema;
   }
 

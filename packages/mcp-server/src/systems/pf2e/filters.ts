@@ -126,7 +126,7 @@ export function matchesPF2eFilters(creature: any, filters: PF2eFilters): boolean
   // Alignment filter
   if (filters.alignment) {
     const alignment = creature.systemData?.alignment;
-    if (!alignment || !alignment.toLowerCase().includes(filters.alignment.toLowerCase())) {
+    if (!alignment?.toLowerCase().includes(filters.alignment.toLowerCase())) {
       return false;
     }
   }

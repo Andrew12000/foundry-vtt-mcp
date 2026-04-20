@@ -186,6 +186,7 @@ export interface PF2eCreatureIndex extends SystemCreatureIndex {
   system: 'pf2e';
   systemData: {
     level?: number;
+    creatureType?: string;
     traits?: string[];
     size?: string;
     alignment?: string;

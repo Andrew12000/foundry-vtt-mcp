@@ -33,14 +33,14 @@ export class DSA5IndexBuilder implements IndexBuilder {
     this.moduleId = moduleId;
   }
 
-  getSystemId() {
-    return 'dsa5' as const;
+  getSystemId(): 'dsa5' {
+    return 'dsa5';
   }
 
   /**
    * Build enhanced creature index from compendium packs
    */
-  async buildIndex(packs: any[], force = false): Promise<DSA5CreatureIndex[]> {
+  async buildIndex(packs: any[], _force = false): Promise<DSA5CreatureIndex[]> {
     const startTime = Date.now();
     let progressNotification: any = null;
     let totalErrors = 0;

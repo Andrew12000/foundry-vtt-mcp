@@ -1,3 +1,4 @@
+import { Tool } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { FoundryClient } from '../../foundry-client.js';
 import { Logger } from '../../logger.js';
@@ -28,7 +29,7 @@ export class DSA5CharacterCreator {
   /**
    * Tool definitions for DSA5 character creation
    */
-  getToolDefinitions() {
+  getToolDefinitions(): Tool[] {
     return [
       {
         name: 'create-dsa5-character-from-archetype',
@@ -99,11 +100,6 @@ export class DSA5CharacterCreator {
                   description: 'Profession/career'
                 }
               }
-            },
-            addToWorld: {
-              type: 'boolean',
-              description: 'Whether to add the character to the current world (default: true)',
-              default: true
             }
           },
           required: ['archetypePackId', 'archetypeId', 'characterName']
@@ -156,12 +152,10 @@ export class DSA5CharacterCreator {
           culture: z.string().optional(),
           profession: z.string().optional()
         })
-        .optional(),
-      addToWorld: z.boolean().default(true)
+        .optional()
     });
 
-    const { archetypePackId, archetypeId, characterName, customization, addToWorld } =
-      schema.parse(args);
+    const { archetypePackId, archetypeId, characterName, customization } = schema.parse(args);
 
     this.logger.info('Creating DSA5 character from archetype', {
       archetypePackId,
@@ -368,13 +362,6 @@ export class DSA5CharacterCreator {
     characterName: string,
     customization?: any
   ): any {
-    const customizationInfo = customization
-      ? Object.entries(customization)
-          .filter(([_, value]) => value !== undefined)
-          .map(([key, value]) => `${key}: ${value}`)
-          .join(', ')
-      : 'None';
-
     const summary = `✅ DSA5 Character "${characterName}" created from archetype "${archetypeData.name}"`;
 
     const details = [
@@ -406,7 +393,7 @@ export class DSA5CharacterCreator {
         },
         customizations: customization || {}
       },
-      message: summary + '\n\n' + details.join('\n') + errorInfo
+      message: `${summary}\n\n${details.join('\n')}${errorInfo}`
     };
   }
 
@@ -425,8 +412,7 @@ export class DSA5CharacterCreator {
       .filter(Boolean)
       .join(', ');
 
-    const summary =
-      `Found ${archetypes.length} DSA5 archetypes` + (filterInfo ? ` (${filterInfo})` : '');
+    const summary = `Found ${archetypes.length} DSA5 archetypes${filterInfo ? ` (${filterInfo})` : ''}`;
 
     const archetypeList = archetypes
       .map(
@@ -443,7 +429,7 @@ export class DSA5CharacterCreator {
         profession: filterByProfession
       },
       archetypes,
-      message: summary + '\n\n' + archetypeList
+      message: `${summary}\n\n${archetypeList}`
     };
   }
 }

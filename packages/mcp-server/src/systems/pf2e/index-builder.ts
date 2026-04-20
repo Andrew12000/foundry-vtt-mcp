@@ -22,14 +22,14 @@ export class PF2eIndexBuilder implements IndexBuilder {
     this.moduleId = moduleId;
   }
 
-  getSystemId() {
-    return 'pf2e' as const;
+  getSystemId(): 'pf2e' {
+    return 'pf2e';
   }
 
   /**
    * Build enhanced creature index from compendium packs
    */
-  async buildIndex(packs: any[], force = false): Promise<PF2eCreatureIndex[]> {
+  async buildIndex(packs: any[], _force = false): Promise<PF2eCreatureIndex[]> {
     const startTime = Date.now();
     let progressNotification: any = null;
     let totalErrors = 0;
@@ -221,6 +221,7 @@ export class PF2eIndexBuilder implements IndexBuilder {
           system: 'pf2e',
           systemData: {
             level,
+            creatureType,
             traits,
             size,
             alignment: alignment.toUpperCase(),
@@ -247,6 +248,7 @@ export class PF2eIndexBuilder implements IndexBuilder {
           system: 'pf2e',
           systemData: {
             level: 0,
+            creatureType: 'unknown',
             traits: [],
             size: 'medium',
             alignment: 'N',

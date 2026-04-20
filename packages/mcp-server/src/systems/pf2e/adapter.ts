@@ -11,12 +11,7 @@ import type {
   SystemCreatureIndex,
   PF2eCreatureIndex
 } from '../types.js';
-import {
-  PF2eFiltersSchema,
-  matchesPF2eFilters,
-  describePF2eFilters,
-  type PF2eFilters
-} from './filters.js';
+import { PF2eFiltersSchema, matchesPF2eFilters, describePF2eFilters } from './filters.js';
 
 /**
  * Pathfinder 2e system adapter
@@ -48,15 +43,15 @@ export class PF2eAdapter implements SystemAdapter {
    * This is called by the index builder in Foundry's browser context
    */
   extractCreatureData(
-    doc: any,
-    pack: any
+    _doc: any,
+    _pack: any
   ): { creature: SystemCreatureIndex; errors: number } | null {
     // Implementation is in index-builder.ts since it runs in browser
     // This method is here for type compliance but delegates to IndexBuilder
     throw new Error('extractCreatureData should be called from PF2eIndexBuilder, not the adapter');
   }
 
-  getFilterSchema() {
+  getFilterSchema(): typeof PF2eFiltersSchema {
     return PF2eFiltersSchema;
   }
 

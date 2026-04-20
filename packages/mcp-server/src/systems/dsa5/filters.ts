@@ -115,7 +115,7 @@ export function matchesDSA5Filters(creature: any, filters: DSA5Filters): boolean
   // Culture filter (Kultur)
   if (filters.culture) {
     const culture = creature.systemData?.culture;
-    if (!culture || !culture.toLowerCase().includes(filters.culture.toLowerCase())) {
+    if (!culture?.toLowerCase().includes(filters.culture.toLowerCase())) {
       return false;
     }
   }

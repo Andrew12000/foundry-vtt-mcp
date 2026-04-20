@@ -22,14 +22,14 @@ export class DnD5eIndexBuilder implements IndexBuilder {
     this.moduleId = moduleId;
   }
 
-  getSystemId() {
-    return 'dnd5e' as const;
+  getSystemId(): 'dnd5e' {
+    return 'dnd5e';
   }
 
   /**
    * Build enhanced creature index from compendium packs
    */
-  async buildIndex(packs: any[], force = false): Promise<DnD5eCreatureIndex[]> {
+  async buildIndex(packs: any[], _force = false): Promise<DnD5eCreatureIndex[]> {
     const startTime = Date.now();
     let progressNotification: any = null;
     let totalErrors = 0;

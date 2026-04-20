@@ -11,12 +11,7 @@ import type {
   SystemCreatureIndex,
   DnD5eCreatureIndex
 } from '../types.js';
-import {
-  DnD5eFiltersSchema,
-  matchesDnD5eFilters,
-  describeDnD5eFilters,
-  type DnD5eFilters
-} from './filters.js';
+import { DnD5eFiltersSchema, matchesDnD5eFilters, describeDnD5eFilters } from './filters.js';
 
 /**
  * D&D 5e system adapter
@@ -48,15 +43,15 @@ export class DnD5eAdapter implements SystemAdapter {
    * This is called by the index builder in Foundry's browser context
    */
   extractCreatureData(
-    doc: any,
-    pack: any
+    _doc: any,
+    _pack: any
   ): { creature: SystemCreatureIndex; errors: number } | null {
     // Implementation is in index-builder.ts since it runs in browser
     // This method is here for type compliance but delegates to IndexBuilder
     throw new Error('extractCreatureData should be called from DnD5eIndexBuilder, not the adapter');
   }
 
-  getFilterSchema() {
+  getFilterSchema(): typeof DnD5eFiltersSchema {
     return DnD5eFiltersSchema;
   }
 
